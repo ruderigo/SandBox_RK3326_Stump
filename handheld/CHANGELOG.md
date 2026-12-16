@@ -7,6 +7,21 @@ Pushing the tag runs the tests and publishes a GitHub release with
 `R36MAX-Stump-handheld-<VERSION>.tar.gz`, its `SHA256SUMS`, and the section
 below as its notes.
 
+## v2.7.7-b.118
+
+- **Tested with SandBox_Stump_On 1.0.0-beta.118** (was beta.88): the
+  handheld's Stump is made by that release's own `provisioner.py --pc`, so
+  an update from the app manager now brings the handheld's Stump to it. The
+  cockpit didn't change version between 24 Nov and now, so the app manager
+  saw nothing to update while Stumps moved from beta.88 to beta.118; a
+  handheld left on beta.95 couldn't chain with Stumps on beta.118.
+- **Work out its announce stamps**: when the Stump hasn't listed its
+  announces yet, says to let it run a few minutes. It asked to tick
+  "Announce stamps" in /admin, a setting gone since beta.91 (it stamps
+  whenever it is hybrid or closed).
+- Tests: the settings form test no longer sets `announce_stamp` (gone since
+  beta.91). The whole suite passes with SandBox_Stump_On 1.0.0-beta.118.
+
 ## v2.7.6-b.88
 
 - **Its packs, identity and announce stamps, on OWNER**, where the RK3326
