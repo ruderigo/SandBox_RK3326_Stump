@@ -7,6 +7,19 @@ Pushing the tag runs the tests and publishes a GitHub release with
 `R36MAX-Stump-handheld-<VERSION>.tar.gz`, its `SHA256SUMS`, and the section
 below as its notes.
 
+## v2.7.8-b.118
+
+- **Ports 80 and 53 on RK3326 Linux.** There `~/Stump` is a link to
+  `/data/ark/Stump`; the installer resolved the venv's python to its real
+  place, saw it outside `~/Stump`, and refused it the low ports ("the venv's
+  python is a link to ..., not its own copy"), so the Stump served on :8080
+  and phones on its hotspot got no sign-in pop-up. It now compares with the
+  folder's real place too; a venv that borrows the system's python is still
+  refused.
+- The installer's last lines: on RK3326 Linux the update is the dock's Apps
+  page or `rk-apps update stump`; announce stamps no longer mention a
+  setting gone since beta.91.
+
 ## v2.7.7-b.118
 
 - **Tested with SandBox_Stump_On 1.0.0-beta.118** (was beta.88): the

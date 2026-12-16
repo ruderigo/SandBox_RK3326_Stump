@@ -9,7 +9,7 @@ import { CodeFileArtifact } from './nativeEngineCode';
 
 export const STUMP_R36MAX_C_SOURCE = `/*
  * stump_r36max_engine.c — Native 720x720 handheld cockpit for the R36MAX
- * (RK3326 / dArkOS), v2.7.7-b.118.
+ * (RK3326 / dArkOS), v2.7.8-b.118.
  *
  * The Stump on the handheld is a stock Stump on a computer (SandBox_Stump_On
  * pc/stump_pc.py, set up by provisioner.py --pc). This cockpit is only its
@@ -715,7 +715,7 @@ static void scan_transports(TransportStatus *ts) {
     }
 }
 
-#define STUMP_ENGINE_VERSION "v2.7.7-b.118"
+#define STUMP_ENGINE_VERSION "v2.7.8-b.118"
 #define STUMP_ENGINE_BUILD   "2026.06.24-dArkOS"
 #define MAX_LOG_LINES 60      /* a room's scrollback: all the Stump keeps (MAX_MESSAGES_PER_ROOM) */
 #define MAX_ITEMS 20          /* notices and files listed (scrolled) */
@@ -2653,7 +2653,7 @@ int main(int argc, char **argv) {
     g_st.udp_sock = -1;
     g_st.ipc_sock = socket(AF_INET, SOCK_DGRAM, 0);
     load_fonts();
-    snprintf(g_st.ver_str, sizeof(g_st.ver_str), "v2.7.7-b.118");
+    snprintf(g_st.ver_str, sizeof(g_st.ver_str), "v2.7.8-b.118");
     snprintf(g_st.build_str, sizeof(g_st.build_str), "PC Stump cockpit");
     g_st.http80_ok = true;
     g_st.http8080_ok = true;
@@ -4098,9 +4098,9 @@ def _version():
     """handheld/VERSION, the one place the release is written (package.sh, the tests)."""
     try:
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "VERSION"), encoding="utf-8") as f:
-            return f.read().strip() or "2.7.7-b.118"
+            return f.read().strip() or "2.7.8-b.118"
     except OSError:
-        return "2.7.7-b.118"
+        return "2.7.8-b.118"
 
 
 FEED_VERSION = _version()
@@ -6202,7 +6202,7 @@ class Limbs:
 
 export const STUMP_R36MAX_PORTS_SCRIPT = `#!/bin/bash
 # =============================================================================
-# LaBuche_Stump.sh — the R36MAX Stump cockpit (v2.7.7-b.118)
+# LaBuche_Stump.sh — the R36MAX Stump cockpit (v2.7.8-b.118)
 # EmulationStation Ports launcher: /roms/ports/LaBuche_Stump.sh
 #
 # The Stump itself is a stock Stump on a computer (SandBox_Stump_On,
@@ -6233,7 +6233,7 @@ APP_DIR="/roms/ports/stump_r36max"               # on the TF card: drop/, tf_bac
 STUMP_DIR="$USER_HOME/Stump"
 LOG="$APP_DIR/cockpit.log"
 mkdir -p "$APP_DIR/drop" "$APP_DIR/tf_backup" 2>/dev/null
-echo "=== R36MAX Stump cockpit v2.7.7-b.118, $(date) ===" > "$LOG"
+echo "=== R36MAX Stump cockpit v2.7.8-b.118, $(date) ===" > "$LOG"
 # For diagnosing a black screen: who we are, and whether we can open the display.
 { echo "user: $(id)"; ls -l /dev/dri/ /dev/fb0 /dev/tty1 2>&1; } >> "$LOG"
 
@@ -6308,7 +6308,7 @@ echo "=== cockpit closed $(date); the Stump stopped ===" >> "$LOG"
 
 export const STUMP_R36MAX_INSTALL_SH = `#!/bin/bash
 # =============================================================================
-# install.sh — makes the R36MAX a Stump like any other (v2.7.7-b.118)
+# install.sh — makes the R36MAX a Stump like any other (v2.7.8-b.118)
 #
 # Run ON THE HANDHELD, as ark, with internet (once, for packages):
 #   git clone https://github.com/ruderigo/R36MAX-Stump ~/R36MAX-Stump
@@ -6529,8 +6529,11 @@ fi
 # ── 5. Walk-up extras, outside the Stump ────────────────────────────────────
 step "5/6 Ports 80 and 53 for the Stump's own Python, and the hotspot's captive DNS"
 PY_REAL="$(readlink -f "$STUMP_DIR/venv/bin/python")"
+# The Stump's folder as it really is: on RK3326 Linux ~/Stump is a link to
+# /data/ark/Stump, and its venv's python is resolved there too.
+STUMP_REAL="$(readlink -f "$STUMP_DIR")"
 case "$PY_REAL" in
-  "$STUMP_DIR"/venv/*)
+  "$STUMP_REAL"/venv/*)
     SETCAP="$(command -v setcap || echo /usr/sbin/setcap)"
     if sudo "$SETCAP" cap_net_bind_service=+ep "$PY_REAL"; then
       ok "the Stump may serve on :80 and answer DNS on :53 ($PY_REAL only)"
@@ -6651,7 +6654,11 @@ echo
 echo "Done. Open it from EmulationStation: Ports -> LaBuche_Stump. SELECT+START goes back."
 echo "The Stump runs only while that Port is open (nothing in the background, like a ROM):"
 echo "  log: $STUMP_DIR/stump.log    by hand: $STUMP_DIR/start-stump.sh / stop-stump.sh"
-echo "  update: bash $HERE/install.sh   (pulls SandBox_Stump_On, runs provisioner.py --pc again)"
+if [ -x /usr/local/sbin/rk-apps ]; then
+  echo "  update: the dock's Apps page, or /usr/local/sbin/rk-apps update stump   (pulls SandBox_Stump_On, runs provisioner.py --pc again)"
+else
+  echo "  update: bash $HERE/install.sh   (pulls SandBox_Stump_On, runs provisioner.py --pc again)"
+fi
 echo "  chain check: cd $SANDBOX && python3 provisioner.py --check-chain"
 # 1.0.0-beta.75 / .76: its packs on their own, its identity in a file.
 if grep -q -- '"--packs"' "$SANDBOX/provisioner.py" 2>/dev/null; then
@@ -6661,10 +6668,10 @@ if grep -q -- '"--save-identity"' "$SANDBOX/provisioner.py" 2>/dev/null; then
   echo "  its identity: cd $SANDBOX && python3 provisioner.py --save-identity $STUMP_DIR   (keep the file safe:"
   echo "    a fresh install brings it back with --restore-identity $STUMP_DIR FILE, the same Stump on the mesh)"
 fi
-# 1.0.0-beta.86: Reticulum 1.6.1's announce stamps (Announce stamps ticked in its /admin).
+# 1.0.0-beta.86: Reticulum 1.6.1's announce stamps (from beta.91 a hybrid or closed Stump always stamps).
 if grep -q -- '"--stamp-announces"' "$SANDBOX/provisioner.py" 2>/dev/null; then
   echo "  its announce stamps now: cd $SANDBOX && python3 provisioner.py --stamp-announces $STUMP_DIR"
-  echo "    (it also finds them by itself in the background once Announce stamps is ticked in its /admin)"
+  echo "    (a hybrid or closed Stump also finds them by itself in the background)"
 fi
 `;
 
@@ -7057,7 +7064,7 @@ export const STUMP_CODE_ARTIFACTS: CodeFileArtifact[] = [
   {
     id: 'stump_r36max_c',
     filename: 'stump_r36max_engine.c',
-    title: 'Cockpit engine v2.7.7-b.118 (720x720, gamepad, QR)',
+    title: 'Cockpit engine v2.7.8-b.118 (720x720, gamepad, QR)',
     language: 'c',
     summary:
       "The handheld's screen and gamepad: five panels (chats, board, files, network, setup). Reads /dev/shm/stump_live.txt and sends command lines to cockpit_feed.py; never touches the Stump's files or the network. The v1.8.8 KMSDRM display fixes are kept.",
@@ -7084,7 +7091,7 @@ export const STUMP_CODE_ARTIFACTS: CodeFileArtifact[] = [
   {
     id: 'labuche_stump_sh',
     filename: 'LaBuche_Stump.sh',
-    title: 'EmulationStation Ports launcher v2.7.7-b.118 (/roms/ports/LaBuche_Stump.sh)',
+    title: 'EmulationStation Ports launcher v2.7.8-b.118 (/roms/ports/LaBuche_Stump.sh)',
     language: 'bash',
     summary:
       'Opens the cockpit on the Stump that runs in the background from boot; SELECT+START returns to EmulationStation and the Stump keeps running. No firewall flush, no NetworkManager masking.',

@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# install.sh — makes the R36MAX a Stump like any other (v2.7.7-b.118)
+# install.sh — makes the R36MAX a Stump like any other (v2.7.8-b.118)
 #
 # Run ON THE HANDHELD, as ark, with internet (once, for packages):
 #   git clone https://github.com/ruderigo/R36MAX-Stump ~/R36MAX-Stump
@@ -221,8 +221,11 @@ fi
 # ── 5. Walk-up extras, outside the Stump ────────────────────────────────────
 step "5/6 Ports 80 and 53 for the Stump's own Python, and the hotspot's captive DNS"
 PY_REAL="$(readlink -f "$STUMP_DIR/venv/bin/python")"
+# The Stump's folder as it really is: on RK3326 Linux ~/Stump is a link to
+# /data/ark/Stump, and its venv's python is resolved there too.
+STUMP_REAL="$(readlink -f "$STUMP_DIR")"
 case "$PY_REAL" in
-  "$STUMP_DIR"/venv/*)
+  "$STUMP_REAL"/venv/*)
     SETCAP="$(command -v setcap || echo /usr/sbin/setcap)"
     if sudo "$SETCAP" cap_net_bind_service=+ep "$PY_REAL"; then
       ok "the Stump may serve on :80 and answer DNS on :53 ($PY_REAL only)"
@@ -343,7 +346,11 @@ echo
 echo "Done. Open it from EmulationStation: Ports -> LaBuche_Stump. SELECT+START goes back."
 echo "The Stump runs only while that Port is open (nothing in the background, like a ROM):"
 echo "  log: $STUMP_DIR/stump.log    by hand: $STUMP_DIR/start-stump.sh / stop-stump.sh"
-echo "  update: bash $HERE/install.sh   (pulls SandBox_Stump_On, runs provisioner.py --pc again)"
+if [ -x /usr/local/sbin/rk-apps ]; then
+  echo "  update: the dock's Apps page, or /usr/local/sbin/rk-apps update stump   (pulls SandBox_Stump_On, runs provisioner.py --pc again)"
+else
+  echo "  update: bash $HERE/install.sh   (pulls SandBox_Stump_On, runs provisioner.py --pc again)"
+fi
 echo "  chain check: cd $SANDBOX && python3 provisioner.py --check-chain"
 # 1.0.0-beta.75 / .76: its packs on their own, its identity in a file.
 if grep -q -- '"--packs"' "$SANDBOX/provisioner.py" 2>/dev/null; then
@@ -353,8 +360,8 @@ if grep -q -- '"--save-identity"' "$SANDBOX/provisioner.py" 2>/dev/null; then
   echo "  its identity: cd $SANDBOX && python3 provisioner.py --save-identity $STUMP_DIR   (keep the file safe:"
   echo "    a fresh install brings it back with --restore-identity $STUMP_DIR FILE, the same Stump on the mesh)"
 fi
-# 1.0.0-beta.86: Reticulum 1.6.1's announce stamps (Announce stamps ticked in its /admin).
+# 1.0.0-beta.86: Reticulum 1.6.1's announce stamps (from beta.91 a hybrid or closed Stump always stamps).
 if grep -q -- '"--stamp-announces"' "$SANDBOX/provisioner.py" 2>/dev/null; then
   echo "  its announce stamps now: cd $SANDBOX && python3 provisioner.py --stamp-announces $STUMP_DIR"
-  echo "    (it also finds them by itself in the background once Announce stamps is ticked in its /admin)"
+  echo "    (a hybrid or closed Stump also finds them by itself in the background)"
 fi
