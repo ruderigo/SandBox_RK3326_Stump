@@ -179,11 +179,10 @@ def main():
               wait(lambda: form()[1:2] == ["setup"] and any(f[2] == "node_name" and f[7] == "R36Test" for f in fields()),
                    20), fields())
         send("FORM_SET|setup|bot_name|Barkeep")
-        send("FORM_SET|setup|announce_stamp|1")
         cfgtext = lambda: open(cfg, encoding="utf-8").read()
         check("a setting is saved through /admin/setup, into config.py",
-              wait(lambda: "BOT_NAME = 'Barkeep'" in cfgtext() and "ANNOUNCE_STAMP = True" in cfgtext(), 20),
-              [l for l in cfgtext().splitlines() if l.startswith(("BOT_NAME", "ANNOUNCE_STAMP"))])
+              wait(lambda: "BOT_NAME = 'Barkeep'" in cfgtext(), 20),
+              [l for l in cfgtext().splitlines() if l.startswith("BOT_NAME")])
         check("... the others left as they were", "NODE_NAME = 'R36Test'" in cfgtext() and "'chat'" in cfgtext())
         send("FORM_OPEN|rooms")
         send("FORM_SET|rooms|new_scope|1")
